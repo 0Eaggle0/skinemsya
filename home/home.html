@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — Сплит</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Manrope:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a class="logo" href="../home/home.html">
+                <div class="logo-icon"><img src="../img/logo.svg" alt="" width="15" height="15"></div>
+                <div class="logo-text">Сплит <small>Финансы</small></div>
+            </a>
+            <button class="burger" type="button">☰</button>
+            <nav class="nav">
+                <ul class="menu">
+                    <li><a href="../home/home.html" class="active">Главная</a></li>
+                    <li><a href="../groups/groups.html">Группы</a></li>
+                    <li><a href="../collections/collections.html">Сборы</a></li>
+                    <li><a href="../settlements/settlements.html">Расчёты</a></li>
+                </ul>
+            </nav>
+            <div class="header-tools">
+                <a class="button" href="../groups/groups.html"><img src="../img/plus.svg" alt="" width="11" height="11"> Добавить расход</a>
+                <div class="user"><b>Алексей М.</b><div class="user-icon"><img src="../img/user.svg" alt="" width="12" height="12"></div></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main">
+        <p class="demo-note">Учебная версия. Группы, расходы и отметки о переводах сохраняются в этом браузере.</p>
+
+        <section class="balance">
+            <article class="kpi">
+                <div class="kpi-top">
+                    <div>
+                        <div class="label label-accent"><div class="dot"></div>Вам должны</div>
+                        <p class="kpi-sum receivable">0 ₽</p>
+                    </div>
+                    <div class="kpi-icon kpi-icon-pink"><img src="../img/arrow-down.svg" alt="" width="12" height="13"></div>
+                </div>
+                <div class="kpi-bottom">
+                    <p class="people receivable-note"></p>
+                    <a class="chip-button" href="../settlements/settlements.html"><img src="../img/send.svg" alt="" width="13" height="11"> Напомнить</a>
+                </div>
+            </article>
+
+            <article class="kpi">
+                <div class="kpi-top">
+                    <div>
+                        <div class="label">Ваш долг</div>
+                        <p class="kpi-sum payable">0 ₽</p>
+                    </div>
+                    <div class="kpi-icon"><img src="../img/arrow-up.svg" alt="" width="12" height="13"></div>
+                </div>
+                <div class="kpi-bottom">
+                    <p class="people payable-note"></p>
+                    <a class="button button-small" href="../settlements/settlements.html">К расчётам</a>
+                </div>
+            </article>
+        </section>
+
+        <div class="layout">
+            <form class="card split-form">
+                <h3><img src="../img/receipt.svg" alt="" width="17" height="18"> Быстрый сплит чека</h3>
+                <div class="field">
+                    <p class="field-label">Сумма чека</p>
+                    <div class="field-box">
+                        <b class="rub">₽</b>
+                        <input name="sum" type="number" placeholder="0">
+                    </div>
+                </div>
+                <div class="field">
+                    <p class="field-label">Сколько человек</p>
+                    <div class="field-box">
+                        <input name="people" type="number" value="2">
+                    </div>
+                </div>
+                <p class="split-result"></p>
+                <button class="button button-wide" type="submit">Разделить чек</button>
+            </form>
+
+            <section class="card">
+                <h3>Операции</h3>
+                <ul class="feed"></ul>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <a class="logo" href="../home/home.html">
+                        <div class="logo-icon"><img src="../img/logo-footer.svg" alt="" width="13" height="13"></div>
+                        <div class="logo-text">Сплит</div>
+                    </a>
+                    <p>Совместные расходы, групповые счета и копилки для поездок и встреч с друзьями.</p>
+                </div>
+                <div>
+                    <h3>Разделы</h3>
+                    <ul>
+                        <li><a href="../groups/groups.html">Группы</a></li>
+                        <li><a href="../collections/collections.html">Сборы</a></li>
+                        <li><a href="../settlements/settlements.html">Расчёты</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>О демонстрации</h3>
+                    <p>Суммы и взносы вводятся вручную. Переводы и сообщения выполняются вне сайта.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <b>Сплит · учебный проект</b>
+                <div class="label">Валюта: <div class="currency"><div class="dot"></div>Российский рубль (RUB ₽)</div></div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="home.js"></script>
+</body>
+</html>

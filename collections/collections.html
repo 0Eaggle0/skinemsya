@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сборы — Сплит</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Manrope:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="collections.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a class="logo" href="../home/home.html">
+                <div class="logo-icon"><img src="../img/logo.svg" alt="" width="15" height="15"></div>
+                <div class="logo-text">Сплит <small>Финансы</small></div>
+            </a>
+            <button class="burger" type="button">☰</button>
+            <nav class="nav">
+                <ul class="menu">
+                    <li><a href="../home/home.html">Главная</a></li>
+                    <li><a href="../groups/groups.html">Группы</a></li>
+                    <li><a href="../collections/collections.html" class="active">Сборы</a></li>
+                    <li><a href="../settlements/settlements.html">Расчёты</a></li>
+                </ul>
+            </nav>
+            <div class="header-tools">
+                <a class="button" href="../groups/groups.html"><img src="../img/plus.svg" alt="" width="11" height="11"> Добавить расход</a>
+                <div class="user"><b>Алексей М.</b><div class="user-icon"><img src="../img/user.svg" alt="" width="12" height="12"></div></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main">
+        <div class="section-head">
+            <div>
+                <h2>Целевые сборы и копилки</h2>
+                <p>Задайте цель и отмечайте взносы по мере поступления.</p>
+            </div>
+            <button class="button open-collection-form" type="button">Создать сбор</button>
+        </div>
+
+        <div class="collections">
+            <article class="card collection" data-id="gift">
+                <h3>Подарок Саше на день рождения</h3>
+                <p class="collection-text"></p>
+                <progress class="collection-progress" max="100" value="0"></progress>
+                <p class="small done-text hide">Цель достигнута</p>
+                <button class="chip-button add-contribution" type="button">Отметить взнос</button>
+            </article>
+
+            <article class="card collection" data-id="travel">
+                <h3>Фонд поездки на Алтай</h3>
+                <p class="collection-text"></p>
+                <progress class="collection-progress" max="100" value="0"></progress>
+                <p class="small done-text hide">Цель достигнута</p>
+                <button class="chip-button add-contribution" type="button">Отметить взнос</button>
+            </article>
+        </div>
+
+        <a class="link" href="../settlements/settlements.html">К взаиморасчётам →</a>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <a class="logo" href="../home/home.html">
+                        <div class="logo-icon"><img src="../img/logo-footer.svg" alt="" width="13" height="13"></div>
+                        <div class="logo-text">Сплит</div>
+                    </a>
+                    <p>Совместные расходы, групповые счета и копилки для поездок и встреч с друзьями.</p>
+                </div>
+                <div>
+                    <h3>Разделы</h3>
+                    <ul>
+                        <li><a href="../groups/groups.html">Группы</a></li>
+                        <li><a href="../collections/collections.html">Сборы</a></li>
+                        <li><a href="../settlements/settlements.html">Расчёты</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>О демонстрации</h3>
+                    <p>Суммы и взносы вводятся вручную. Переводы и сообщения выполняются вне сайта.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <b>Сплит · учебный проект</b>
+                <div class="label">Валюта: <div class="currency"><div class="dot"></div>Российский рубль (RUB ₽)</div></div>
+            </div>
+        </div>
+    </footer>
+
+    <dialog class="modal collection-form-modal">
+        <form class="modal-form collection-form">
+            <h2>Новый сбор</h2>
+            <label class="modal-field">Название <input name="title" placeholder="Подарок Саше"></label>
+            <label class="modal-field">Цель, ₽ <input name="goal" type="number" placeholder="25000"></label>
+            <p class="error hide">Введите название и сумму цели больше нуля.</p>
+            <div class="modal-buttons">
+                <button class="button" type="submit">Создать</button>
+                <button class="chip-button close-modal" type="button">Отмена</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="modal contribution-modal">
+        <form class="modal-form contribution-form">
+            <h2>Отметить взнос</h2>
+            <p class="contribution-note"></p>
+            <label class="modal-field">Взнос, ₽ <input name="sum" type="number"></label>
+            <p class="error hide">Взнос должен быть больше нуля и не больше остатка.</p>
+            <div class="modal-buttons">
+                <button class="button" type="submit">Сохранить</button>
+                <button class="chip-button close-modal" type="button">Отмена</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="collections.js"></script>
+</body>
+</html>
