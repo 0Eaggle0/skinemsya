@@ -115,6 +115,8 @@
             <ul class="feed group-expenses"></ul>
             <div class="modal-buttons">
                 <button class="button open-expense-form" type="button">Добавить расход</button>
+                <button class="chip-button copy-demo-link" type="button">Скопировать ссылку</button>
+                <span class="small demo-link-status" aria-live="polite"></span>
                 <button class="chip-button close-modal" type="button">Закрыть</button>
                 <button class="button-outline delete-group" type="button">Удалить группу</button>
             </div>
@@ -141,6 +143,7 @@
             <label class="modal-field">На что потратили <input name="title" placeholder="Пицца на всех"></label>
             <label class="modal-field">Сумма, ₽ <input name="sum" type="number" placeholder="1200"></label>
             <label class="modal-field">Кто оплатил <input name="payer" value="Вы"></label>
+            <label class="modal-field">Чек (изображение) <input name="receipt" type="file" accept="image/*"></label>
             <p class="small">Сумма делится поровну между участниками группы.</p>
             <p class="error hide"></p>
             <div class="modal-buttons">

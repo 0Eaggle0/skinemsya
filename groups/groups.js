@@ -52,55 +52,60 @@ function findGroup(data, id) {
     return found;
 }
 
-function restoreDemoGroups(data) {
-    demoData.groups.forEach(function (demoGroup) {
-        if (findGroup(data, demoGroup.id)) {
-            return;
-        }
-        data.groups.push(JSON.parse(JSON.stringify(demoGroup)));
-        demoData.expenses.forEach(function (demoExpense) {
-            if (demoExpense.group === demoGroup.id) {
-                data.expenses.push(JSON.parse(JSON.stringify(demoExpense)));
-            }
-        });
-    });
-    return data;
-}
 
-function addDebt(debts, group, from, to, sum) {
-    let found = null;
-    debts.forEach(function (debt) {
-        if (debt.group === group && debt.from === from && debt.to === to) {
-            found = debt;
-        }
-    });
-    if (found) {
-        found.sum = found.sum + sum;
-    } else {
-        debts.push({ group: group, from: from, to: to, sum: sum });
-    }
-}
+
 
 function getDebts(data) {
-    const debts = [];
+    const balances = new Map();
+    function addBalance(groupId, member, amount) {
+        const key = groupId + '\u0000' + member;
+        balances.set(key, (balances.get(key) || 0) + amount);
+    }
+
     data.expenses.forEach(function (expense) {
         const group = findGroup(data, expense.group);
-        if (!group) {
-            return;
-        }
-        const share = Math.round(expense.sum / group.members.length);
+        if (!group || !Array.isArray(group.members) || group.members.length === 0 ||
+            !Number.isFinite(Number(expense.sum)) || Number(expense.sum) <= 0 ||
+            !group.members.includes(expense.payer)) return;
+        const cents = Math.round(Number(expense.sum) * 100);
+        const base = Math.floor(cents / group.members.length);
+        let remainder = cents - base * group.members.length;
         group.members.forEach(function (member) {
-            if (member !== expense.payer) {
-                addDebt(debts, group.id, member, expense.payer, share);
-            }
+            const share = base + (remainder-- > 0 ? 1 : 0);
+            addBalance(group.id, member, -share);
         });
+        addBalance(group.id, expense.payer, cents);
     });
-    data.payments.forEach(function (payment) {
-        addDebt(debts, payment.group, payment.from, payment.to, -payment.sum);
+
+    (data.payments || []).forEach(function (payment) {
+        if (!Number.isFinite(Number(payment.sum)) || Number(payment.sum) <= 0) return;
+        const cents = Math.round(Number(payment.sum) * 100);
+        addBalance(payment.group, payment.from, cents);
+        addBalance(payment.group, payment.to, -cents);
     });
-    return debts.filter(function (debt) {
-        return debt.sum > 0;
+
+    const debts = [];
+    data.groups.forEach(function (group) {
+        const creditors = [];
+        const debtors = [];
+        group.members.forEach(function (member) {
+            const cents = Math.round(balances.get(group.id + '\u0000' + member) || 0);
+            if (cents > 0) creditors.push({ member: member, cents: cents });
+            if (cents < 0) debtors.push({ member: member, cents: -cents });
+        });
+        let ci = 0;
+        let di = 0;
+        while (ci < creditors.length && di < debtors.length) {
+            const cents = Math.min(creditors[ci].cents, debtors[di].cents);
+            if (cents > 0) debts.push({ group: group.id, from: debtors[di].member,
+                to: creditors[ci].member, sum: cents / 100 });
+            creditors[ci].cents -= cents;
+            debtors[di].cents -= cents;
+            if (!creditors[ci].cents) ci++;
+            if (!debtors[di].cents) di++;
+        }
     });
+    return debts;
 }
 
 document.querySelectorAll('.close-modal').forEach(function (button) {
@@ -109,7 +114,7 @@ document.querySelectorAll('.close-modal').forEach(function (button) {
     });
 });
 
-let data = restoreDemoGroups(loadData());
+let data = loadData();
 saveData(data);
 let currentGroup = null;
 
@@ -222,6 +227,11 @@ function showGroups() {
 
 showGroups();
 
+const demoGroupId = new URLSearchParams(window.location.search).get('demo');
+if (demoGroupId && findGroup(data, demoGroupId)) {
+    openGroup(demoGroupId);
+}
+
 function openGroup(id) {
     currentGroup = findGroup(data, id);
     groupModal.querySelector('.group-title').textContent = currentGroup.title;
@@ -233,6 +243,14 @@ function openGroup(id) {
         if (expense.group === currentGroup.id) {
             const row = document.createElement('li');
             row.textContent = expense.title + ' — ' + money(expense.sum) + ', оплатил(а): ' + expense.payer;
+            if (expense.receipt) {
+                const receiptLink = document.createElement('a');
+                receiptLink.href = expense.receipt;
+                receiptLink.target = '_blank';
+                receiptLink.rel = 'noopener';
+                receiptLink.textContent = ' Посмотреть чек';
+                row.append(receiptLink);
+            }
             list.append(row);
         }
     });
@@ -248,6 +266,18 @@ groupsList.addEventListener('click', function (event) {
     const link = event.target.closest('.group-link');
     if (link) {
         openGroup(link.closest('.group').dataset.id);
+    }
+});
+
+document.querySelector('.copy-demo-link').addEventListener('click', async function () {
+    const status = document.querySelector('.demo-link-status');
+    const url = new URL(window.location.href);
+    url.searchParams.set('demo', currentGroup.id);
+    try {
+        await navigator.clipboard.writeText(url.href);
+        status.textContent = 'Ссылка скопирована. Она открывает эту демогруппу в браузере с демоданными.';
+    } catch {
+        status.textContent = url.href;
     }
 });
 
@@ -290,6 +320,7 @@ expenseForm.addEventListener('submit', function (event) {
     const title = expenseForm.elements.title.value.trim();
     const sum = Number(expenseForm.elements.sum.value);
     const payer = expenseForm.elements.payer.value.trim();
+    const receiptFile = expenseForm.elements.receipt.files[0];
     const error = expenseForm.querySelector('.error');
 
     if (title === '' || !(sum > 0)) {
@@ -303,10 +334,33 @@ expenseForm.addEventListener('submit', function (event) {
         return;
     }
 
-    data.expenses.push({ title: title, sum: sum, group: currentGroup.id, payer: payer });
-    saveData(data);
-    showGroups();
-    expenseModal.close();
+    const addExpense = function (receipt) {
+        data.expenses.push({ title: title, sum: sum, group: currentGroup.id, payer: payer, receipt: receipt || '' });
+        saveData(data);
+        showGroups();
+        expenseModal.close();
+    };
+
+    if (!receiptFile) {
+        addExpense('');
+        return;
+    }
+
+    if (!receiptFile.type.startsWith('image/')) {
+        error.textContent = 'Выберите файл изображения.';
+        error.classList.remove('hide');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function () {
+        addExpense(reader.result);
+    };
+    reader.onerror = function () {
+        error.textContent = 'Не удалось прочитать файл чека.';
+        error.classList.remove('hide');
+    };
+    reader.readAsDataURL(receiptFile);
 });
 
 document.querySelector('.delete-group').addEventListener('click', function () {

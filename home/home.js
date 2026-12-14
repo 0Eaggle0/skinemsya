@@ -52,40 +52,58 @@ function findGroup(data, id) {
     return found;
 }
 
-function addDebt(debts, group, from, to, sum) {
-    let found = null;
-    debts.forEach(function (debt) {
-        if (debt.group === group && debt.from === from && debt.to === to) {
-            found = debt;
-        }
-    });
-    if (found) {
-        found.sum = found.sum + sum;
-    } else {
-        debts.push({ group: group, from: from, to: to, sum: sum });
-    }
-}
 
 function getDebts(data) {
-    const debts = [];
+    const balances = new Map();
+    function addBalance(groupId, member, amount) {
+        const key = groupId + '\u0000' + member;
+        balances.set(key, (balances.get(key) || 0) + amount);
+    }
+
     data.expenses.forEach(function (expense) {
         const group = findGroup(data, expense.group);
-        if (!group) {
-            return;
-        }
-        const share = Math.round(expense.sum / group.members.length);
+        if (!group || !Array.isArray(group.members) || group.members.length === 0 ||
+            !Number.isFinite(Number(expense.sum)) || Number(expense.sum) <= 0 ||
+            !group.members.includes(expense.payer)) return;
+        const cents = Math.round(Number(expense.sum) * 100);
+        const base = Math.floor(cents / group.members.length);
+        let remainder = cents - base * group.members.length;
         group.members.forEach(function (member) {
-            if (member !== expense.payer) {
-                addDebt(debts, group.id, member, expense.payer, share);
-            }
+            const share = base + (remainder-- > 0 ? 1 : 0);
+            addBalance(group.id, member, -share);
         });
+        addBalance(group.id, expense.payer, cents);
     });
-    data.payments.forEach(function (payment) {
-        addDebt(debts, payment.group, payment.from, payment.to, -payment.sum);
+
+    (data.payments || []).forEach(function (payment) {
+        if (!Number.isFinite(Number(payment.sum)) || Number(payment.sum) <= 0) return;
+        const cents = Math.round(Number(payment.sum) * 100);
+        addBalance(payment.group, payment.from, cents);
+        addBalance(payment.group, payment.to, -cents);
     });
-    return debts.filter(function (debt) {
-        return debt.sum > 0;
+
+    const debts = [];
+    data.groups.forEach(function (group) {
+        const creditors = [];
+        const debtors = [];
+        group.members.forEach(function (member) {
+            const cents = Math.round(balances.get(group.id + '\u0000' + member) || 0);
+            if (cents > 0) creditors.push({ member: member, cents: cents });
+            if (cents < 0) debtors.push({ member: member, cents: -cents });
+        });
+        let ci = 0;
+        let di = 0;
+        while (ci < creditors.length && di < debtors.length) {
+            const cents = Math.min(creditors[ci].cents, debtors[di].cents);
+            if (cents > 0) debts.push({ group: group.id, from: debtors[di].member,
+                to: creditors[ci].member, sum: cents / 100 });
+            creditors[ci].cents -= cents;
+            debtors[di].cents -= cents;
+            if (!creditors[ci].cents) ci++;
+            if (!debtors[di].cents) di++;
+        }
     });
+    return debts;
 }
 
 const data = loadData();
